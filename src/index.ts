@@ -4,9 +4,9 @@ import type {
   ExcalidrawImperativeAPI,
 } from "@excalidraw/excalidraw/types/types";
 import type * as awarenessProtocol from "y-protocols/awareness";
-import * as Y from "yjs"
+import type * as Y from "yjs"
 import { areElementsSame, debounce, yjsToExcalidraw } from "./helpers";
-import { applyAssetOperations, applyElementOperations, getDeltaOperationsForAssets, getDeltaOperationsForElements, LastKnownOrderedElement, Operation } from "./diff";
+import { applyAssetOperations, applyElementOperations, getDeltaOperationsForAssets, getDeltaOperationsForElements, type LastKnownOrderedElement, type Operation } from "./diff";
 export { yjsToExcalidraw }
 
 export class ExcalidrawBinding {
@@ -112,7 +112,8 @@ export class ExcalidrawBinding {
       this.yAssets.unobserve(_remoteFilesChangeHandler);
     });
 
-    if (this.awareness) {
+    const awareness = this.awareness
+    if (awareness) {
       // Listener for awareness changes made by remote users
       const _remoteAwarenessChangeHandler = ({
         added,
@@ -123,7 +124,7 @@ export class ExcalidrawBinding {
         updated: number[];
         removed: number[];
       }) => {
-        const states = this.awareness.getStates();
+        const states = awareness.getStates();
 
         const collaborators = new Map(this.collaborators);
         const update = [...added, ...updated];
@@ -146,17 +147,17 @@ export class ExcalidrawBinding {
         for (const id of removed) {
           collaborators.delete(id.toString());
         }
-        collaborators.delete(this.awareness.clientID.toString());
+        collaborators.delete(awareness.clientID.toString());
         this.api.updateScene({ collaborators });
         this.collaborators = collaborators;
       };
-      this.awareness.on("change", _remoteAwarenessChangeHandler);
+      awareness.on("change", _remoteAwarenessChangeHandler);
       this.subscriptions.push(() => {
-        this.awareness.off("change", _remoteAwarenessChangeHandler);
+        awareness.off("change", _remoteAwarenessChangeHandler);
       });
     }
 
-    if (this.undoManager) {
+    if (this.undoManager && excalidrawDom) {
       this.setupUndoRedo(excalidrawDom)
     }
 
@@ -176,22 +177,26 @@ export class ExcalidrawBinding {
       [...this.yAssets.keys()].map((key) => this.yAssets.get(key) as BinaryFileData),
     );
 
-    // init collaborators
-    const collaborators = new Map()
-    for (let id of this.awareness.getStates().keys()) {
-      const state = this.awareness.getStates().get(id)
-      collaborators.set(id.toString(), {
-        pointer: state.pointer,
-        button: state.button,
-        selectedElementIds: state.selectedElementIds,
-        username: state.user?.name,
-        color: state.user?.color,
-        avatarUrl: state.user?.avatarUrl,
-        userState: state.user?.state,
-      });
+    if (awareness) {
+      // init collaborators
+      const collaborators = new Map()
+      for (const id of awareness.getStates().keys()) {
+        const state = awareness.getStates().get(id)
+        if (state) {
+          collaborators.set(id.toString(), {
+            pointer: state.pointer,
+            button: state.button,
+            selectedElementIds: state.selectedElementIds,
+            username: state.user?.name,
+            color: state.user?.color,
+            avatarUrl: state.user?.avatarUrl,
+            userState: state.user?.state,
+          });
+        }
+      }
+      this.api.updateScene({ collaborators });
+      this.collaborators = collaborators;
     }
-    this.api.updateScene({ collaborators });
-    this.collaborators = collaborators;
   }
 
   public onPointerUpdate = (payload: {
