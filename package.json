@@ -12,6 +12,10 @@
     "Excalidraw",
     "Yjs"
   ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "homepage": "https://github.com/RahulBadenkal/y-excalidraw#readme",
   "bugs": "https://github.com/RahulBadenkal/y-excalidraw/issues",
   "main": "./dist/y-excalidraw.cjs",
