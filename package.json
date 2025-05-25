@@ -1,5 +1,5 @@
 {
-  "name": "y-excalidraw",
+  "name": "@mizuka-wu/y-excalidraw",
   "version": "2.0.13",
   "type": "module",
   "description": "This binding binds a Y.Array to a Exacalidraw whiteboard.",
