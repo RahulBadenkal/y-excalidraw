@@ -190,7 +190,12 @@ export const getDeltaOperationsForElements = (
           opsTracker.idMap[opsTracker.elementIds[toIndex]]?.pos || null;
       }
 
-      const newSortIndex = generateKeyBetween(leftSortIndex, rightSortIndex);
+      let newSortIndex: string;
+      try {
+        newSortIndex = generateKeyBetween(leftSortIndex, rightSortIndex);
+      } catch {
+        newSortIndex = rightSortIndex;
+      }
 
       // move to correct position, O(n)
       opsTracker.elementIds = moveArrayItem(
