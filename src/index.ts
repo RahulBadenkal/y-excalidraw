@@ -120,6 +120,7 @@ export class ExcalidrawBinding {
         .toArray()
         .filter(Boolean)
         .filter((x) => x.get("el"))
+        .filter((x) => Object.keys(x.get("el")).length > 0)
         .map((x) => ({
           id: x.get("el").id,
           version: x.get("el").version,
@@ -220,7 +221,11 @@ export class ExcalidrawBinding {
         const key2 = b.pos;
         return key1 > key2 ? 1 : key1 < key2 ? -1 : 0;
       });
-    this.api.updateScene({ elements: initialValue });
+    this.api.updateScene({
+      elements: initialValue.filter(
+        (element) => Object.keys(element).length > 0
+      ),
+    });
 
     // init assets
     if (this.yAssets) {
