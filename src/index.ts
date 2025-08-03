@@ -100,7 +100,7 @@ export class ExcalidrawBinding {
       );
 
       const remoteElements = yjsToExcalidraw(this.yElements);
-      const elements = remoteElements.map((el) => {
+      const elements = remoteElements.filter(Boolean).map((el) => {
         if (changedElementIds.has(el.id)) {
           return el;
         }
@@ -113,6 +113,8 @@ export class ExcalidrawBinding {
 
       this.lastKnownElements = this.yElements
         .toArray()
+        .filter(Boolean)
+        .filter((x) => x.get("el"))
         .map((x) => ({
           id: x.get("el").id,
           version: x.get("el").version,
