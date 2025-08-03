@@ -264,15 +264,26 @@ export class ExcalidrawBinding {
     this.subscriptions.push(() => this.undoManager.removeTrackedOrigin(this));
 
     // listen for undo/redo keys
-    const _keyPressHandler = (event) => {
+    const _keyPressHandler = (event: KeyboardEvent) => {
+      const isModifierKeyPressed = event.ctrlKey || event.metaKey;
+
       if (
-        event.ctrlKey &&
+        isModifierKeyPressed &&
         event.shiftKey &&
         event.key?.toLocaleLowerCase() === "z"
       ) {
         event.stopPropagation();
         this.undoManager.redo();
-      } else if (event.ctrlKey && event.key?.toLocaleLowerCase() === "z") {
+      } else if (
+        isModifierKeyPressed &&
+        event.key?.toLocaleLowerCase() === "y"
+      ) {
+        event.stopPropagation();
+        this.undoManager.redo();
+      } else if (
+        isModifierKeyPressed &&
+        event.key?.toLocaleLowerCase() === "z"
+      ) {
         event.stopPropagation();
         this.undoManager.undo();
       }
