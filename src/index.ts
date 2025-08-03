@@ -93,7 +93,9 @@ export class ExcalidrawBinding {
       const changedElementIds = new Set(
         event.flatMap((e) => {
           if (e instanceof Y.YMapEvent) {
-            return [e.target.get("el").id as string];
+            const el = e.target.get("el");
+            if (!el) return [];
+            return [el.id as string];
           }
           return [];
         })
