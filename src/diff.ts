@@ -330,6 +330,9 @@ export const applyElementOperations = (
   yElements.doc!.transact((tr) => {
     const _updateYjsIndexMap = () => {
       for (let i = 0; i < yElements.length; i++) {
+        if (yElements.get(i).get("el") === undefined) {
+          continue;
+        }
         let item = yElements.get(i).get("el") as ExcalidrawElement;
         idYjsIndexMap[item.id] = i;
       }
