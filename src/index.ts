@@ -51,7 +51,10 @@ export class ExcalidrawBinding {
         // This fires very often even when data is not changed, so keeping a fast procedure to check if anything changed or not
         // Even on move operations, the version property changes so this should work
         let operations: Operation[] = [];
-        if (!areElementsSame(this.lastKnownElements, elements)) {
+        if (
+          state.cursorButton === "up" &&
+          !areElementsSame(this.lastKnownElements, elements)
+        ) {
           const res = getDeltaOperationsForElements(
             this.lastKnownElements,
             elements
@@ -283,6 +286,7 @@ export class ExcalidrawBinding {
         event.key?.toLocaleLowerCase() === "y"
       ) {
         event.stopPropagation();
+        event.preventDefault();
         this.undoManager.redo();
       } else if (
         isModifierKeyPressed &&
