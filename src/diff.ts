@@ -383,7 +383,13 @@ export const applyElementOperations = (
           if (op.type === "delete") {
             yElements.delete(idYjsIndexMap[op.id], 1);
           } else {
-            yElements.delete(idYjsIndexMap[op.id], op.data.length);
+            // 对于批量删除，我们需要按照索引从大到小排序后再删除
+            const deleteIndices = op.data
+              .map((item) => idYjsIndexMap[item.id])
+              .sort((a, b) => b - a);
+            for (const index of deleteIndices) {
+              yElements.delete(index, 1);
+            }
           }
           _updateYjsIndexMap();
           break;
