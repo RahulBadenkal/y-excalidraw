@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Excalidraw } from "@excalidraw/excalidraw";
+import { Excalidraw, useI18n } from "@excalidraw/excalidraw";
 import * as Y from "yjs";
 
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types/types";
@@ -40,6 +40,7 @@ export default function App() {
   const [api, setApi] = React.useState<ExcalidrawImperativeAPI | null>(null);
   const [binding, setBindings] = React.useState<ExcalidrawBinding | null>(null);
   const excalidrawRef = React.useRef(null);
+  const { t } = useI18n();
 
   React.useEffect(() => {
     if (!api) return;
@@ -51,7 +52,8 @@ export default function App() {
       provider.awareness,
       // excalidraw dom is needed to override the undo/redo buttons in the UI as there is no way to override it via props in excalidraw
       // You might need to pass {trackedOrigins: new Set()} to undomanager depending on whether your provider sets an origin or not
-      {excalidrawDom: excalidrawRef.current, undoManager: new Y.UndoManager(yElements)},
+      { excalidrawDom: excalidrawRef.current, undoManager: new Y.UndoManager(yElements) },
+      t
     );
     setBindings(binding);
 
@@ -64,14 +66,15 @@ export default function App() {
   const initData = {
     elements: yjsToExcalidraw(yElements)
   }
-  
+
   return (
-    <div style={{width: "100vw", height: "100vh"}} ref={excalidrawRef}>
+    <div style={{ width: "100vw", height: "100vh" }} ref={excalidrawRef}>
       <Excalidraw
         initialData={initData}  // Need to set the initial data
         excalidrawAPI={setApi}
         onPointerUpdate={(payload) => binding && binding.onPointerUpdate(payload)}
         theme="light"
+        langCode="zh-CN"
       />
     </div>
   );

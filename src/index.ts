@@ -15,19 +15,21 @@ export class ExcalidrawBinding {
   api: ExcalidrawImperativeAPI;
   awareness?: awarenessProtocol.Awareness;
   undoManager?: Y.UndoManager;
+  t: (key: string) => string;
 
   subscriptions: (() => void)[] = [];
   collaborators: Map<string, Collaborator> = new Map();
   lastKnownElements: LastKnownOrderedElement[] = []
   lastKnownFileIds: Set<string> = new Set();
 
-  constructor(yElements: Y.Array<Y.Map<any>>, yAssets: Y.Map<any>, api: ExcalidrawImperativeAPI, awareness?: awarenessProtocol.Awareness, undoConfig?: {excalidrawDom: HTMLElement, undoManager: Y.UndoManager}) {
+  constructor(yElements: Y.Array<Y.Map<any>>, yAssets: Y.Map<any>, api: ExcalidrawImperativeAPI, awareness?: awarenessProtocol.Awareness, undoConfig?: { excalidrawDom: HTMLElement, undoManager: Y.UndoManager }, t?: (key: string) => string) {
     this.yElements = yElements;
     this.yAssets = yAssets;
     this.api = api;
     this.awareness = awareness;
     const excalidrawDom = undoConfig?.excalidrawDom
     this.undoManager = undoConfig?.undoManager
+    this.t = t || ((key: string) => key);
 
     // Listener for changes made on excalidraw by current user
     this.subscriptions.push(
@@ -71,7 +73,7 @@ export class ExcalidrawBinding {
       // Get changed elements from events
       const changedElementIds = new Set(event.flatMap(e => {
         if (e instanceof Y.YMapEvent) {
-         return [e.target.get("el").id as string]
+          return [e.target.get("el").id as string]
         }
         return []
       }));
@@ -168,7 +170,7 @@ export class ExcalidrawBinding {
         const key1 = a.pos;
         const key2 = b.pos;
         return key1 > key2 ? 1 : (key1 < key2 ? -1 : 0)
-      })    
+      })
     this.api.updateScene({ elements: initialValue });
 
     // init assets
@@ -243,14 +245,14 @@ export class ExcalidrawBinding {
     const _resizeListener = () => {
       if (!undoButton || !undoButton.isConnected) {
         undoButton?.removeEventListener('click', _undoBtnHandler)
-        undoButton = excalidrawDom.querySelector('[aria-label="Undo"]');  // Assuming new undoButton is added to dom by now
-        undoButton.addEventListener('click', _undoBtnHandler);
+        undoButton = excalidrawDom.querySelector(`[aria-label="${this.t("buttons.undo")}"]`);  // Assuming new undoButton is added to dom by now
+        undoButton?.addEventListener('click', _undoBtnHandler);
       }
 
       if (!redoButton || !redoButton.isConnected) {
         redoButton?.removeEventListener('click', _redoBtnHandler)
-        redoButton = excalidrawDom.querySelector('[aria-label="Redo"]');  // Assuming new redoButton is added to dom by now
-        redoButton.addEventListener('click', _redoBtnHandler);
+        redoButton = excalidrawDom.querySelector(`[aria-label="${this.t("buttons.redo")}"]`);  // Assuming new redoButton is added to dom by now
+        redoButton?.addEventListener('click', _redoBtnHandler);
       }
     }
 
